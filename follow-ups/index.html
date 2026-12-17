@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letters and follow-ups</title>
+<meta name="claude:search" content="A personal correspondence and to-do tracker. Each job or letter has a thread of contacts: who it went to, what was sent, when, and what came back, by email, text, voicemail, call, letter or meeting, and from which device. A separate tab keeps internal work apart from outside chasing. Looks like a clean black-and-white office ledger with a yellow highlight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eceae4);--mute:light-dark(#5b5b58,#a5a39c);--plane:light-dark(#d8d8d4,#2b2b29);--line:light-dark(#c4c4bf,#3a3a37);--card:light-dark(#f4f4f2,#222220);--hi:#ffe600;--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{background:var(--plane);padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:500;margin:0 0 6px}
+.for{margin:0 0 14px;max-width:70ch}
+.for b{background:var(--hi);color:#111;padding:0 4px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:500;border-radius:6px 6px 0 0}
+nav a[aria-current]{background:var(--bg)}
+main{padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input[type=search]{flex:1 1 220px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px;width:100%}
+.bar select{width:auto}
+textarea{min-height:90px;resize:vertical}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:500}
+button.go{background:var(--ink);color:var(--bg)}
+button.yl{background:var(--hi);color:#111;border-color:#111}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-bottom:16px}
+.stats div{background:var(--card);padding:12px;border-radius:8px}
+.stats b{display:block;font-size:30px;line-height:1.1;font-weight:500}
+.stats span{color:var(--mute);font-size:14px}
+.item{border-top:2px solid var(--ink);padding:14px 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.top h3{margin:0;font-size:20px;font-weight:500;line-height:1.25}
+.who{color:var(--mute)}
+.pill{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--ink);margin-inline-end:6px;white-space:nowrap}
+.pill.todo{background:var(--hi);color:#111;border-color:#111}
+.pill.done{opacity:.6}
+.late{color:var(--warn);font-weight:700}
+.last{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px;margin:10px 0}
+.last div{background:var(--card);border-radius:8px;padding:10px;font-size:15px}
+.last small{display:block;color:var(--mute);font-size:13px}
+details summary{cursor:pointer;color:var(--mute);padding:6px 0;min-height:32px}
+ol.thread{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-inline-start:3px solid var(--plane)}
+ol.thread li{padding:8px 0;border-bottom:1px solid var(--line)}
+.meta{font-size:14px;color:var(--mute)}
+.dir{font-weight:700}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{padding:40px 16px;text-align:center;background:var(--card);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+dialog{border:0;border-radius:10px;padding:0;width:min(640px,96vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h2{margin:0;font-weight:500;font-size:24px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+#status{font-size:14px;color:var(--mute);margin-top:6px}
+#status.bad{color:var(--warn)}
+@media(prefers-reduced-motion:no-preference){.item{transition:background .2s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.top{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Letters and follow-ups</h1>
+<p class="for"><b>What this is for:</b> keeping every job and letter you need to get done in one place, with who you sent it to, what you sent, when you last chased, and what they sent back, how (email, text, voicemail, call, letter, meeting) and from what device. Works from your phone or any computer.</p>
+<nav id="tabs">
+<a href="#chasing">Chasing (outside)</a>
+<a href="#internal">Internal works</a>
+<a href="#people">People</a>
+<a href="#log">Full log</a>
+</nav>
+</div></header>
+
+<main><div class="wrap">
+<div id="viewItems">
+<div class="bar">
+<button class="yl" id="newItem" type="button">+ New job or letter</button>
+<button class="go" id="newLog" type="button">+ Log a contact</button>
+<input type="search" id="q" placeholder="Search jobs, people, what was sent" aria-label="Search">
+<select id="fStatus" aria-label="Show">
+<option value="open">Open only</option>
+<option value="todo">To do (my move)</option>
+<option value="waiting">Waiting on them</option>
+<option value="done">Done</option>
+<option value="all">Everything</option>
+</select>
+</div>
+<div class="stats" id="stats"></div>
+<div id="items"></div>
+</div>
+
+<div id="viewPeople" hidden>
+<div class="bar"><input type="search" id="qp" placeholder="Search people" aria-label="Search people"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Person / organisation</th><th>Open jobs</th><th>Last I sent</th><th>Last they sent</th><th>How they reach me</th></tr></thead><tbody id="people"></tbody></table></div>
+</div>
+
+<div id="viewLog" hidden>
+<div class="bar"><button class="go" id="newLog2" type="button">+ Log a contact</button><input type="search" id="ql" placeholder="Search the log" aria-label="Search the log"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Direction</th><th>Person</th><th>Job</th><th>How</th><th>Device</th><th>What</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+</div>
+<p id="status">Connecting to your saved data…</p>
+</div></main>
+
+<dialog id="dItem"><form id="fItem" method="dialog">
+<h2 id="dItemH">New job or letter</h2>
+<label>What needs doing<input id="iTitle" required placeholder="e.g. Letter about the rent arrears"></label>
+<div class="two">
+<label>Who it's with (person or organisation)<input id="iPerson" list="peopleList" placeholder="e.g. Housing office"></label>
+<label>Where it belongs<select id="iScope"><option value="external">Chasing (outside)</option><option value="internal">Internal works</option></select></label>
+<label>Status<select id="iStatus"><option value="todo">To do (my move)</option><option value="waiting">Waiting on them</option><option value="done">Done</option></select></label>
+<label>Due / chase by<input id="iDue" type="date"></label>
+</div>
+<label>Notes<textarea id="iNotes" placeholder="Reference numbers, what's needed, next step"></textarea></label>
+<div class="acts"><button class="go" id="iSave" type="submit">Save</button><button type="button" id="iCancel">Cancel</button><button type="button" id="iDel" class="sm" hidden>Delete job</button></div>
+</form></dialog>
+
+<dialog id="dLog"><form id="fLog" method="dialog">
+<h2 id="dLogH">Log a contact</h2>
+<label>Which job<select id="lItem"></select></label>
+<div class="two">
+<label>Direction<select id="lDir"><option value="out">I sent it to them</option><option value="in">They sent it to me</option><option value="both">Two-way (call / meeting)</option></select></label>
+<label>Person / organisation<input id="lPerson" list="peopleList"></label>
+<label>How<select id="lChan">
+<option>Email</option><option>Text message</option><option>Voicemail</option><option>Text + voicemail</option><option>Phone call</option><option>WhatsApp</option><option>Letter / post</option><option>Hand delivered</option><option>Meeting (in person)</option><option>Video meeting</option><option>Online form / portal</option><option>Other</option>
+</select></label>
+<label>Device<input id="lDev" list="devList" placeholder="e.g. iPhone, office laptop"></label>
+<label>Date and time<input id="lWhen" type="datetime-local"></label>
+<label>Their address / number / subject<input id="lRef" placeholder="e.g. email subject or phone number"></label>
+</div>
+<label>What was sent or said<textarea id="lWhat" placeholder="Short summary, or paste the key lines"></textarea></label>
+<label class="note"><span><input type="checkbox" id="lSetWait" checked style="width:auto;min-height:0"> Update job status (sent → waiting on them, received → my move)</span></label>
+<div class="acts"><button class="go" id="lSave" type="submit">Save</button><button type="button" id="lCancel">Cancel</button><button type="button" id="lDel" class="sm" hidden>Delete entry</button></div>
+</form></dialog>
+
+<datalist id="peopleList"></datalist>
+<datalist id="devList"><option>My iPhone</option><option>My laptop</option><option>Dell computer</option><option>Their mobile</option><option>Their landline</option><option>Their computer</option><option>Tablet</option><option>Paper / post</option><option>In person</option><option>Unknown</option></datalist>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const items=new Map(),logs=new Map();
+let db=null,local=false,view='chasing',editItem=null,editLog=null;
+const pad=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const today=()=>nowLocal().slice(0,10);
+const fmt=s=>{if(!s)return'';const [d,t]=s.split('T');const [y,m,dd]=d.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1];return `${+dd} ${mo} ${y}${t?' '+t.slice(0,5):''}`};
+const daysSince=s=>{if(!s)return null;const [y,m,d]=s.slice(0,10).split('-').map(Number);return Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(y,m-1,d))/864e5)};
+const ago=s=>{const n=daysSince(s);return n==null?'':n<=0?'today':n==1?'yesterday':n+' days ago'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const STAT={todo:'To do',waiting:'Waiting on them',done:'Done'};
+const DIR={out:'I sent',in:'They sent',both:'Two-way'};
+
+/* storage */
+const LK='followups-local-v1';
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({items:[...items],logs:[...logs]}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'{}');(d.items||[]).forEach(([k,v])=>items.set(k,v));(d.logs||[]).forEach(([k,v])=>logs.set(k,v))}catch(e){}}
+async function put(col,id,data){
+  (col=='items'?items:logs).set(id,data);render();
+  if(local){saveLocal();return}
+  try{await db.doc(col+'/'+id).set(data)}catch(e){status('Could not save: '+(e.code||e.message)+'. Try again.',true)}
+}
+async function del(col,id){
+  (col=='items'?items:logs).delete(id);render();
+  if(local){saveLocal();return}
+  try{await db.doc(col+'/'+id).delete()}catch(e){status('Could not delete: '+(e.code||e.message),true)}
+}
+function status(t,bad){const s=$('status');s.textContent=t;s.className=bad?'bad':''}
+
+/* derived */
+function logsFor(id){return [...logs.values()].filter(l=>l.itemId==id).sort((a,b)=>(b.when||'').localeCompare(a.when||''))}
+function lastOf(id,dir){return logsFor(id).find(l=>l.dir==dir||l.dir=='both')}
+
+/* routing */
+function route(){
+  const h=location.hash.slice(1)||'chasing';
+  view=['chasing','internal','people','log'].includes(h)?h:'chasing';
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+view));
+  $('viewItems').hidden=!(view=='chasing'||view=='internal');
+  $('viewPeople').hidden=view!='people';$('viewLog').hidden=view!='log';
+  render();
+}
+
+/* render */
+function render(){
+  const ppl=new Set([...items.values()].map(i=>i.person).concat([...logs.values()].map(l=>l.person)).filter(Boolean));
+  $('peopleList').innerHTML=[...ppl].sort().map(p=>`<option value="${esc(p)}">`).join('');
+  if(view=='people')return renderPeople();
+  if(view=='log')return renderLog();
+  const scope=view=='internal'?'internal':'external';
+  const all=[...items.entries()].filter(([,i])=>(i.scope||'external')==scope);
+  const q=$('q').value.trim().toLowerCase(),f=$('fStatus').value;
+  const open=all.filter(([,i])=>i.status!='done');
+  const overdue=open.filter(([,i])=>i.due&&i.due<today());
+  $('stats').innerHTML=[[open.filter(([,i])=>i.status=='todo').length,'my move'],[open.filter(([,i])=>i.status=='waiting').length,'waiting on them'],[overdue.length,'past chase date'],[all.length-open.length,'done']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+  let list=all.filter(([,i])=>f=='all'||(f=='open'?i.status!='done':i.status==f));
+  if(q)list=list.filter(([id,i])=>[i.title,i.person,i.notes,...logsFor(id).map(l=>[l.what,l.person,l.channel,l.device,l.ref].join(' '))].join(' ').toLowerCase().includes(q));
+  list.sort(([,a],[,b])=>(a.status=='done')-(b.status=='done')||(a.due||'9').localeCompare(b.due||'9')||(b.updated||'').localeCompare(a.updated||''));
+  if(!list.length){$('items').innerHTML=`<div class="empty">${all.length?'Nothing matches.':'Nothing here yet.'}<br><br><button class="yl" type="button" data-new>+ Add the first ${view=='internal'?'internal job':'job or letter'}</button></div>`;return}
+  $('items').innerHTML=list.map(([id,i])=>{
+    const th=logsFor(id),o=lastOf(id,'out'),n=lastOf(id,'in');
+    const late=i.status!='done'&&i.due&&i.due<today();
+    const box=(l,t)=>l?`<div><small>${t}</small>${esc(fmt(l.when))} · ${esc(ago(l.when))}<br>${esc(l.channel)}${l.device?' · '+esc(l.device):''}${l.what?'<br><span class="meta">'+esc(l.what.slice(0,140))+(l.what.length>140?'…':'')+'</span>':''}</div>`:`<div><small>${t}</small>Nothing logged</div>`;
+    return `<article class="item"><div class="top"><div><h3>${esc(i.title)}</h3><div class="who">${i.person?'With '+esc(i.person):'No person set'}</div></div><div><span class="pill ${esc(i.status)}">${esc(STAT[i.status]||i.status)}</span>${i.due?`<span class="${late?'late':'meta'}">${late?'Overdue: ':'Chase by '}${esc(fmt(i.due))}</span>`:''}</div></div>
+<div class="last">${box(o,'Last I sent')}${box(n,'Last they sent')}</div>
+${i.notes?`<p class="meta">${esc(i.notes)}</p>`:''}
+<details><summary>Full thread (${th.length})</summary><ol class="thread">${th.map(l=>`<li><span class="dir">${esc(DIR[l.dir])}</span> · ${esc(fmt(l.when))} · ${esc(l.channel)}${l.device?' · '+esc(l.device):''}${l.person?' · '+esc(l.person):''}${l.ref?'<div class="meta">'+esc(l.ref)+'</div>':''}${l.what?'<div>'+esc(l.what)+'</div>':''}<button class="sm" type="button" data-editlog="${esc(l.id)}">Edit</button></li>`).join('')||'<li class="meta">No contacts logged yet.</li>'}</ol></details>
+<div class="acts"><button class="sm go" type="button" data-log="${esc(id)}" data-d="out">I sent something</button><button class="sm" type="button" data-log="${esc(id)}" data-d="in">They replied</button><button class="sm" type="button" data-edit="${esc(id)}">Edit job</button>${i.status!='done'?`<button class="sm" type="button" data-done="${esc(id)}">Mark done</button>`:''}</div></article>`}).join('');
+}
+function renderPeople(){
+  const m=new Map();
+  for(const[id,i]of items){if(!i.person)continue;const p=m.get(i.person)||{open:0,out:null,in:null,ch:new Set()};if(i.status!='done')p.open++;m.set(i.person,p)}
+  for(const l of logs.values()){const k=l.person||items.get(l.itemId)?.person;if(!k)continue;const p=m.get(k)||{open:0,out:null,in:null,ch:new Set()};
+    if(l.dir!='in'&&(!p.out||l.when>p.out.when))p.out=l;if(l.dir!='out'){if(!p.in||l.when>p.in.when)p.in=l;p.ch.add(l.channel+(l.device?' ('+l.device+')':''))}m.set(k,p)}
+  const q=$('qp').value.trim().toLowerCase();
+  const rows=[...m].filter(([k])=>!q||k.toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0]));
+  const c=l=>l?`${esc(fmt(l.when))}<br><span class="meta">${esc(l.channel)} · ${esc(ago(l.when))}</span>`:'';
+  $('people').innerHTML=rows.map(([k,p])=>`<tr><td><b>${esc(k)}</b></td><td>${p.open}</td><td>${c(p.out)}</td><td>${c(p.in)}</td><td>${esc([...p.ch].join(', '))}</td></tr>`).join('')||'<tr><td colspan="5">No people yet. They appear as you add jobs and contacts.</td></tr>';
+}
+function renderLog(){
+  const q=$('ql').value.trim().toLowerCase();
+  const rows=[...logs.values()].filter(l=>!q||[l.what,l.person,l.channel,l.device,l.ref,items.get(l.itemId)?.title].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.when||'').localeCompare(a.when||''));
+  $('log').innerHTML=rows.map(l=>`<tr><td>${esc(fmt(l.when))}</td><td>${esc(DIR[l.dir])}</td><td>${esc(l.person)}</td><td>${esc(items.get(l.itemId)?.title||'(no job)')}</td><td>${esc(l.channel)}</td><td>${esc(l.device)}</td><td>${esc(l.what)}${l.ref?'<div class="meta">'+esc(l.ref)+'</div>':''}</td><td><button class="sm" type="button" data-editlog="${esc(l.id)}">Edit</button></td></tr>`).join('')||'<tr><td colspan="8">No contacts logged yet.</td></tr>';
+}
+
+/* dialogs */
+function openItem(id){
+  editItem=id||null;const i=id?items.get(id):{scope:view=='internal'?'internal':'external',status:'todo'};
+  $('dItemH').textContent=id?'Edit job':'New job or letter';
+  $('iTitle').value=i.title||'';$('iPerson').value=i.person||'';$('iScope').value=i.scope||'external';$('iStatus').value=i.status||'todo';$('iDue').value=i.due||'';$('iNotes').value=i.notes||'';
+  $('iDel').hidden=!id;$('dItem').showModal();
+}
+function openLog(itemId,dir,logId){
+  editLog=logId||null;const l=logId?logs.get(logId):{itemId,dir:dir||'out',when:nowLocal(),channel:'Email'};
+  const scope=view=='internal'?'internal':'external';
+  $('lItem').innerHTML='<option value="">(not linked to a job)</option>'+[...items.entries()].sort((a,b)=>(a[1].scope==scope?0:1)-(b[1].scope==scope?0:1)||a[1].title.localeCompare(b[1].title)).map(([k,i])=>`<option value="${esc(k)}">${esc(i.title)}${i.scope=='internal'?' (internal)':''}</option>`).join('');
+  $('lItem').value=l.itemId||'';$('lDir').value=l.dir;$('lPerson').value=l.person||(l.itemId&&items.get(l.itemId)?.person)||'';
+  $('lChan').value=l.channel||'Email';$('lDev').value=l.device||'';$('lWhen').value=l.when||nowLocal();$('lRef').value=l.ref||'';$('lWhat').value=l.what||'';
+  $('lSetWait').checked=!logId;$('lDel').hidden=!logId;$('dLogH').textContent=logId?'Edit contact':'Log a contact';$('dLog').showModal();
+}
+$('fItem').addEventListener('submit',e=>{e.preventDefault();
+  const id=editItem||uid(),old=items.get(id)||{created:new Date().toISOString()};
+  put('items',id,{...old,title:$('iTitle').value.trim(),person:$('iPerson').value.trim(),scope:$('iScope').value,status:$('iStatus').value,due:$('iDue').value,notes:$('iNotes').value.trim(),updated:new Date().toISOString()});
+  $('dItem').close();$('fItem').reset();});
+$('fLog').addEventListener('submit',async e=>{e.preventDefault();
+  const id=editLog||uid(),old=logs.get(id)||{created:new Date().toISOString()};
+  const d={...old,id,itemId:$('lItem').value,dir:$('lDir').value,person:$('lPerson').value.trim(),channel:$('lChan').value,device:$('lDev').value.trim(),when:$('lWhen').value,ref:$('lRef').value.trim(),what:$('lWhat').value.trim()};
+  $('dLog').close();
+  await put('logs',id,d);
+  const it=d.itemId&&items.get(d.itemId);
+  if(it&&$('lSetWait').checked&&it.status!='done'){const st=d.dir=='out'?'waiting':d.dir=='in'?'todo':it.status;await put('items',d.itemId,{...it,status:st,updated:new Date().toISOString(),person:it.person||d.person})}
+  $('fLog').reset();});
+$('iCancel').onclick=()=>$('dItem').close();$('lCancel').onclick=()=>$('dLog').close();
+$('iDel').onclick=()=>{if($('iDel').dataset.sure){del('items',editItem);delete $('iDel').dataset.sure;$('iDel').textContent='Delete job';$('dItem').close()}else{$('iDel').dataset.sure=1;$('iDel').textContent='Tap again to delete'}};
+$('lDel').onclick=()=>{if($('lDel').dataset.sure){del('logs',editLog);delete $('lDel').dataset.sure;$('lDel').textContent='Delete entry';$('dLog').close()}else{$('lDel').dataset.sure=1;$('lDel').textContent='Tap again to delete'}};
+$('lItem').onchange=()=>{const it=items.get($('lItem').value);if(it&&it.person&&!$('lPerson').value)$('lPerson').value=it.person};
+$('newItem').onclick=()=>openItem();$('newLog').onclick=$('newLog2').onclick=()=>openLog('', 'out');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.new!=null)openItem();
+  else if(b.dataset.log)openLog(b.dataset.log,b.dataset.d);
+  else if(b.dataset.edit)openItem(b.dataset.edit);
+  else if(b.dataset.editlog)openLog('', '',b.dataset.editlog);
+  else if(b.dataset.done){const it=items.get(b.dataset.done);put('items',b.dataset.done,{...it,status:'done',updated:new Date().toISOString()})}});
+['q','fStatus','qp','ql'].forEach(i=>$(i).addEventListener('input',render));
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#log',[...logs.values()].map(l=>({When:l.when,Direction:DIR[l.dir],Person:l.person,Job:items.get(l.itemId)?.title||'',How:l.channel,Device:l.device,Reference:l.ref,What:l.what}))));
+route();
+
+/* connect */
+let timer=setTimeout(()=>status('Still connecting… your saved data can’t be reached yet.',true),10000);
+(async()=>{
+  db=await Promise.resolve(window.claude?.use?.('db')).catch(()=>null);
+  if(!db){clearTimeout(timer);local=true;loadLocal();render();status('Cloud saving is not available in this view, so entries are kept on this device only. Open the page from claude.ai while signed in to sync across devices.',true);return}
+  let got=0;
+  const sub=(col,map)=>db.collection(col).onSnapshot(s=>{map.clear();s.docs.forEach(d=>map.set(d.id,{...d.data(),id:d.id}));if(!s.metadata.fromCache&&++got>=2){clearTimeout(timer);status('Saved in the cloud. Open this page on your phone or any computer to see the same list.')}render()},err=>{clearTimeout(timer);status('Lost connection to saved data ('+err.code+'). Reload the page to reconnect.',true)});
+  sub('items',items);sub('logs',logs);
+})();
+}
+</script>
+</body>
+</html>
