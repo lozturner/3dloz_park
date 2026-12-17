@@ -75,7 +75,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <body>
 <header><div class="wrap">
 <h1>Letters and follow-ups</h1>
-<p class="for"><b>What this is for:</b> keeping every job and letter you need to get done in one place, with who you sent it to, what you sent, when you last chased, and what they sent back, how (email, text, voicemail, call, letter, meeting) and from what device. Works from your phone or any computer.</p>
+<p class="for"><b>What this is for:</b> keeping every job and letter you need to get done in one place, with who you sent it to, what you sent, when you last chased, and what they sent back, how (email, text, voicemail, call, letter, meeting) and from what device. Works on your phone or any computer.</p>
 <nav id="tabs">
 <a href="#chasing">Chasing (outside)</a>
 <a href="#internal">Internal works</a>
@@ -111,7 +111,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <div class="bar"><button class="go" id="newLog2" type="button">+ Log a contact</button><input type="search" id="ql" placeholder="Search the log" aria-label="Search the log"></div>
 <div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Direction</th><th>Person</th><th>Job</th><th>How</th><th>Device</th><th>What</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
 </div>
-<p id="status">Connecting to your saved data…</p>
+<p id="status">Loading…</p>
+<section id="keyBox" hidden class="empty"><form id="keyForm"><h2 id="keyH" style="margin:0 0 6px;font-weight:500">Enter your PIN</h2><p id="keyP" class="note"></p><div class="bar" style="justify-content:center"><input id="keyIn" type="password" autocomplete="current-password" aria-label="PIN" style="max-width:260px"><button class="go" type="submit">Open my list</button></div><p id="keyMsg" class="late"></p></form></section>
 </div></main>
 
 <dialog id="dItem"><form id="fItem" method="dialog">
@@ -153,7 +154,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const items=new Map(),logs=new Map();
-let db=null,local=false,view='chasing',editItem=null,editLog=null;
+let local=false,view='chasing',editItem=null,editLog=null;
 const pad=n=>String(n).padStart(2,'0');
 const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const today=()=>nowLocal().slice(0,10);
@@ -164,19 +165,25 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const STAT={todo:'To do',waiting:'Waiting on them',done:'Done'};
 const DIR={out:'I sent',in:'They sent',both:'Two-way'};
 
-/* storage */
-const LK='followups-local-v1';
+/* storage: "server" = api.php beside this page (laurence.turnerworks.uk), "local" = this device only */
+const LK='followups-local-v1',KK='followups-key';
+let key='';try{key=localStorage.getItem(KK)||''}catch(e){}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({items:[...items],logs:[...logs]}))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'{}');(d.items||[]).forEach(([k,v])=>items.set(k,v));(d.logs||[]).forEach(([k,v])=>logs.set(k,v))}catch(e){}}
+async function api(body){
+  const r=await fetch('api.php'+(body?'':'?a=load'),{method:body?'POST':'GET',headers:{'X-Key':key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const j=await r.json().catch(()=>({error:'bad reply'}));
+  if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;
+}
 async function put(col,id,data){
   (col=='items'?items:logs).set(id,data);render();
   if(local){saveLocal();return}
-  try{await db.doc(col+'/'+id).set(data)}catch(e){status('Could not save: '+(e.code||e.message)+'. Try again.',true)}
+  try{await api({a:'put',col,id,data});status('Saved to your website '+nowLocal().slice(11)+'. Same list on every device.')}catch(e){status('Could not save: '+e.message+'. Check your signal and try again.',true)}
 }
 async function del(col,id){
   (col=='items'?items:logs).delete(id);render();
   if(local){saveLocal();return}
-  try{await db.doc(col+'/'+id).delete()}catch(e){status('Could not delete: '+(e.code||e.message),true)}
+  try{await api({a:'del',col,id})}catch(e){status('Could not delete: '+e.message,true)}
 }
 function status(t,bad){const s=$('status');s.textContent=t;s.className=bad?'bad':''}
 
@@ -280,13 +287,36 @@ addEventListener('claude:export',e=>e.detail.setRows('#log',[...logs.values()].m
 route();
 
 /* connect */
-let timer=setTimeout(()=>status('Still connecting… your saved data can’t be reached yet.',true),10000);
+async function pull(){
+  const j=await api();items.clear();logs.clear();
+  for(const[k,v]of Object.entries(j.items||{}))items.set(k,v);
+  for(const[k,v]of Object.entries(j.logs||{}))logs.set(k,{...v,id:k});
+  render();
+}
+function askKey(first){
+  $('keyBox').hidden=false;
+  $('keyH').textContent=first?'Choose a PIN for your list':'Enter your PIN';
+  $('keyP').textContent=first?'Pick a PIN (at least 6 characters). You type it once on each phone or computer; after that it remembers.':'Type the PIN you chose. Each device asks once.';
+  $('keyIn').focus();
+}
+$('keyForm').addEventListener('submit',async e=>{e.preventDefault();
+  const v=$('keyIn').value.trim();if(v.length<6){$('keyMsg').textContent='At least 6 characters.';return}
+  key=v;
+  try{
+    if($('keyH').textContent.startsWith('Choose'))await api({a:'setkey',key:v});
+    await pull();try{localStorage.setItem(KK,v)}catch(e){}
+    $('keyBox').hidden=true;$('keyIn').value='';status('Connected to your website. Same list on every device.');
+  }catch(err){$('keyMsg').textContent=err.message=='wrong key'?'That PIN is wrong.':'Could not connect: '+err.message}
+});
 (async()=>{
-  db=await Promise.resolve(window.claude?.use?.('db')).catch(()=>null);
-  if(!db){clearTimeout(timer);local=true;loadLocal();render();status('Cloud saving is not available in this view, so entries are kept on this device only. Open the page from claude.ai while signed in to sync across devices.',true);return}
-  let got=0;
-  const sub=(col,map)=>db.collection(col).onSnapshot(s=>{map.clear();s.docs.forEach(d=>map.set(d.id,{...d.data(),id:d.id}));if(!s.metadata.fromCache&&++got>=2){clearTimeout(timer);status('Saved in the cloud. Open this page on your phone or any computer to see the same list.')}render()},err=>{clearTimeout(timer);status('Lost connection to saved data ('+err.code+'). Reload the page to reconnect.',true)});
-  sub('items',items);sub('logs',logs);
+  let st=null;
+  if(/^https?:$/.test(location.protocol)){try{const r=await fetch('api.php?a=status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}}
+  if(!st||st.app!=='followups'){local=true;loadLocal();render();status('Saved on this device only. Use the version on your website to share one list between phone and computer.');return}
+  if(!st.haskey)return askKey(true);
+  if(!key)return askKey(false);
+  try{await pull();status('Connected to your website. Same list on every device.')}catch(e){if(e.message=='wrong key'){try{localStorage.removeItem(KK)}catch(_){}askKey(false)}else status('Could not reach your website: '+e.message,true)}
+  const refresh=()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))pull().catch(()=>{})};
+  setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);
 })();
 }
 </script>
